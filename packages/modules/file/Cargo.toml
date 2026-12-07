@@ -1,0 +1,37 @@
+[package]
+name = "storeos-file"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 File Storage, Backblaze B2/S3 SigV4 Vault, Magic-Byte Security & Google Photo/Video Converter (`packages/modules/file`)."
+
+[lints]
+workspace = true
+
+[features]
+default = ["media-codecs"]
+media-codecs = ["dep:image", "dep:image-webp"]
+avif = ["media-codecs", "dep:ravif", "dep:rgb"]
+native-media = ["avif"]
+
+[[bin]]
+name = "storeos-media"
+path = "src/bin/storeos_media.rs"
+required-features = ["native-media"]
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hex.workspace = true
+infer.workspace = true
+image = { workspace = true, optional = true }
+image-webp = { workspace = true, optional = true }
+ravif = { workspace = true, optional = true }
+rgb = { workspace = true, optional = true }
+
+[dev-dependencies]
+futures.workspace = true

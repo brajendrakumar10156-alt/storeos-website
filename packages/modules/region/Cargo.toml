@@ -1,0 +1,20 @@
+[package]
+name = "storeos-region"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Region, ISO-3166 Countries, India GST States, Bangladesh Divisions & Payment Provider Links module (`packages/modules/region`)."
+
+[lints]
+workspace = true
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+futures.workspace = true

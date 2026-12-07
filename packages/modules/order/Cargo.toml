@@ -1,0 +1,39 @@
+[package]
+name = "storeos-order"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+storeos-kernel = { workspace = true }
+storeos-mod-common = { workspace = true }
+storeos-store = { workspace = true }
+storeos-cart = { workspace = true }
+storeos-inventory = { path = "../inventory", default-features = false }
+storeos-payment = { workspace = true }
+storeos-tax = { path = "../tax", default-features = false }
+storeos-promotion = { path = "../promotion", default-features = false }
+storeos-fulfillment = { path = "../fulfillment", default-features = false }
+storeos-tracking = { workspace = true }
+storeos-customer = { path = "../customer", default-features = false }
+storeos-stock-location = { workspace = true }
+
+chrono = { workspace = true }
+futures = { workspace = true }
+hex = { workspace = true }
+rust_decimal = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+strum = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+rusqlite = { workspace = true }
+storeos-gift-card = { workspace = true }
+storeos-loyalty = { workspace = true }

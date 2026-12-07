@@ -1,0 +1,17 @@
+# Cloudflare Workers Free Tier ($0/mo, < 3 MB gzipped WASM) - Commerce Surface
+name = "storeos-commerce"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[build]
+command = "worker-build --release -- --no-default-features --features runtime-cloudflare,surface-commerce"
+
+[[d1_databases]]
+binding = "STORE_DB"
+database_name = "storeos-commerce-db"
+database_id = "REPLACE_WITH_D1_ID"
+
+[vars]
+STOREOS_TIER_PRESET = "cf_free"
+STOREOS_SURFACE = "commerce"

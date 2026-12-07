@@ -1,0 +1,31 @@
+[package]
+name = "storeos-locking"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Distributed Locking, Rate Limiting, Idempotency & Edge Caching (Upstash Redis REST + Cloudflare Workers KV/Cache)."
+
+[lints]
+workspace = true
+
+[features]
+default = []
+cf-worker = ["dep:worker", "dep:js-sys", "dep:wasm-bindgen"]
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url.workspace = true
+lz4_flex.workspace = true
+base64.workspace = true
+worker = { workspace = true, optional = true }
+js-sys = { version = "0.3", optional = true }
+wasm-bindgen = { workspace = true, optional = true }
+
+[dev-dependencies]
+futures.workspace = true

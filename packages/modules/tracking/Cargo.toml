@@ -1,0 +1,38 @@
+[package]
+name = "storeos-tracking"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.91"
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Hyperlocal Live GPS Tracking, Fleet Dispatch, Zero-KV DO/WS/SSE Hub, LZ4 Trail Archiver & Masked Phone Relay."
+
+[lints]
+workspace = true
+
+[features]
+default = []
+cf-worker = ["dep:worker"]
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+storeos-stock-location.workspace = true
+storeos-fulfillment = { path = "../fulfillment", default-features = false }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+strum.workspace = true
+lz4_flex.workspace = true
+twox-hash.workspace = true
+crc32fast.workspace = true
+hex.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+worker = { workspace = true, optional = true }
+
+[dev-dependencies]
+futures.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+rusqlite.workspace = true

@@ -1,0 +1,28 @@
+[package]
+name = "storeos-loyalty"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Multi-Program Currency-Bound Loyalty Engine: Multi-Tier BPS Multipliers, Rolling Spend Tiers, Rule Engine, FIFO Point Lots & Expiry, 2-Phase Checkout Holds, Rewards Catalog, Debt Settlement & Return Clawbacks, Guest Merge & Customer Summary Sync (`packages/modules/loyalty`)."
+
+[lints]
+workspace = true
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+storeos-currency.workspace = true
+storeos-customer = { path = "../customer", default-features = false }
+
+futures.workspace = true
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+strum.workspace = true
+thiserror.workspace = true
+ulid.workspace = true
+
+[dev-dependencies]
+rusqlite.workspace = true

@@ -1,0 +1,33 @@
+[package]
+name = "storeos-store"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Store module (`packages/modules/store`): Store, StoreCurrency, StoreLocale + multi-tenant custom host & OCC."
+
+[lints]
+workspace = true
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+url.workspace = true
+idna.workspace = true
+ipnet.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+constant_time_eq.workspace = true
+zeroize.workspace = true
+getrandom.workspace = true
+hex.workspace = true
+
+[dev-dependencies]
+futures.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+rusqlite.workspace = true

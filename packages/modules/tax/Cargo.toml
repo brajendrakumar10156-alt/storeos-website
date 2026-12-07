@@ -1,0 +1,38 @@
+[package]
+name = "storeos-tax"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Multi-Jurisdiction Tax, India Multi-Branch GST, NIC e-Invoice, e-Waybill, TDS/TCS, PDF Rendering & CA Compliance Engine (`packages/modules/tax`)."
+
+[lints]
+workspace = true
+
+[features]
+default = ["exports"]
+exports = ["dep:pdf-writer", "dep:rust_xlsxwriter"]
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+storeos-region.workspace = true
+storeos-currency.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rust_decimal.workspace = true
+rust_xlsxwriter = { workspace = true, optional = true }
+pdf-writer = { workspace = true, optional = true }
+sha2.workspace = true
+ulid.workspace = true
+
+[dev-dependencies]
+futures.workspace = true
+storeos-stock-location.workspace = true
+storeos-product.workspace = true
+storeos-customer.workspace = true
+storeos-pricing.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+rusqlite.workspace = true

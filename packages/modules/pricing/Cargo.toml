@@ -1,0 +1,33 @@
+[package]
+name = "storeos-pricing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Multi-Currency Precision Pricing Engine (`packages/modules/pricing`): PriceSets, Dynamic PriceLists (`Sale/Override/B2B/Volume`), Compound PriceRules & Agreements, Exact `rust_decimal` 0/2/3/4 Formulas, Charm Endings, Cost-Margin Floors, EU Omnibus 30d History, Tax-Inclusive Zone Math, HMAC Quote Sealing, and Excel Price Sheets."
+
+[lints]
+workspace = true
+
+[features]
+default = ["exports"]
+exports = ["dep:rust_xlsxwriter"]
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+storeos-currency.workspace = true
+storeos-region.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rust_decimal.workspace = true
+rust_xlsxwriter = { workspace = true, optional = true }
+
+[dev-dependencies]
+futures.workspace = true
+storeos-product.workspace = true
+storeos-store.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+rusqlite.workspace = true

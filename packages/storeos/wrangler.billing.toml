@@ -1,0 +1,30 @@
+# Cloudflare Workers Free Tier ($0/mo, < 3 MB gzipped WASM) - Billing, Webhooks & Crons
+name = "storeos-billing-ops"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[build]
+command = "worker-build --release -- --no-default-features --features runtime-cloudflare,surface-billing-ops"
+
+[[d1_databases]]
+binding = "BILLING_DB"
+database_name = "storeos-billing-db"
+database_id = "REPLACE_WITH_BILLING_D1_ID"
+
+[[d1_databases]]
+binding = "STORE_DB"
+database_name = "storeos-commerce-db"
+database_id = "REPLACE_WITH_D1_ID"
+
+[[d1_databases]]
+binding = "MAIL_DB"
+database_name = "storeos-mail-db"
+database_id = "REPLACE_WITH_MAIL_D1_ID"
+
+[triggers]
+crons = ["*/2 * * * *", "0 * * * *", "35 18 * * *"]
+
+[vars]
+STOREOS_TIER_PRESET = "cf_free"
+STOREOS_SURFACE = "billing_ops"

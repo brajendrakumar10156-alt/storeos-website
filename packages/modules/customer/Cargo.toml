@@ -1,0 +1,30 @@
+[package]
+name = "storeos-customer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Customer, B2B Company & DPDP Privacy Engine (`packages/modules/customer`): Encrypted PII & Blind-Index Lookups, Unified India Courier & International Address Book with Immutability/3-State Defaults, Guest-to-Customer Merge, CustomerGroups & Marketplace Isolation, B2B Hierarchy & Credit Limits, India GSTIN/PAN Consistency, Double-Entry Store Credit, Immutable DPDP Consents, GDPR Export/Erasure, and XLSX/CSV Export."
+
+[lints]
+workspace = true
+
+[features]
+default = ["exports"]
+exports = ["dep:rust_xlsxwriter"]
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+storeos-region.workspace = true
+storeos-stock-location.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rust_xlsxwriter = { workspace = true, optional = true }
+
+[dev-dependencies]
+futures.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+rusqlite.workspace = true

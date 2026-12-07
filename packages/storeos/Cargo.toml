@@ -1,0 +1,123 @@
+[package]
+name = "storeos-orchestrator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Unified Orchestrator, Kong/APISIX/Hyperswitch Gateway Pipeline, Switch-Flip 4-Pillar Runtime & Quota Detector (`packages/storeos`)."
+
+[lints]
+workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "storeos-server"
+path = "src/bin/storeos_server.rs"
+required-features = ["runtime-native", "all-routes"]
+
+[features]
+default = ["runtime-native", "all-routes", "exports"]
+runtime-cloudflare = ["dep:worker", "dep:wasm-bindgen", "dep:wasm-bindgen-futures"]
+runtime-native = ["dep:rusqlite"]
+surface-commerce = [
+    "dep:storeos-sales-channel",
+    "dep:storeos-stock-location",
+    "dep:storeos-inventory",
+    "dep:storeos-product",
+    "dep:storeos-pricing",
+    "dep:storeos-customer",
+    "dep:storeos-promotion",
+    "dep:storeos-fulfillment",
+    "dep:storeos-tracking",
+    "dep:storeos-cart",
+    "dep:storeos-order",
+    "dep:storeos-gift-card",
+    "dep:storeos-loyalty",
+    "dep:storeos-subscription",
+]
+surface-billing-ops = [
+    "dep:storeos-mailbox",
+    "dep:storeos-notification",
+    "dep:storeos-subscription",
+    "dep:storeos-platform-billing",
+]
+all-routes = ["surface-commerce", "surface-billing-ops"]
+exports = [
+    "storeos-customer?/exports",
+    "storeos-pricing?/exports",
+    "storeos-promotion?/exports",
+    "storeos-product?/exports",
+    "storeos-inventory?/exports",
+    "storeos-mailbox?/exports",
+    "storeos-fulfillment?/exports",
+    "storeos-tax/exports",
+    "storeos-file/media-codecs",
+]
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+storeos-store.workspace = true
+storeos-rbac.workspace = true
+storeos-user.workspace = true
+storeos-api-key.workspace = true
+storeos-auth.workspace = true
+storeos-currency.workspace = true
+storeos-region.workspace = true
+storeos-payment.workspace = true
+storeos-locking.workspace = true
+storeos-tax = { path = "../modules/tax", default-features = false }
+storeos-file = { path = "../modules/file", default-features = false }
+
+storeos-sales-channel = { path = "../modules/sales_channel", optional = true }
+storeos-stock-location = { path = "../modules/stock_location", optional = true }
+storeos-inventory = { path = "../modules/inventory", default-features = false, optional = true }
+storeos-product = { path = "../modules/product", default-features = false, optional = true }
+storeos-pricing = { path = "../modules/pricing", default-features = false, optional = true }
+storeos-customer = { path = "../modules/customer", default-features = false, optional = true }
+storeos-promotion = { path = "../modules/promotion", default-features = false, optional = true }
+storeos-fulfillment = { path = "../modules/fulfillment", default-features = false, optional = true }
+storeos-tracking = { path = "../modules/tracking", optional = true }
+storeos-cart = { path = "../modules/cart", optional = true }
+storeos-order = { path = "../modules/order", optional = true }
+storeos-gift-card = { path = "../modules/gift_card", optional = true }
+storeos-loyalty = { path = "../modules/loyalty", optional = true }
+storeos-subscription = { path = "../modules/subscription", optional = true }
+storeos-mailbox = { path = "../modules/mailbox", default-features = false, optional = true }
+storeos-notification = { path = "../modules/notification", optional = true }
+storeos-platform-billing = { path = "../modules/platform_billing", optional = true }
+
+axum.workspace = true
+tower-service.workspace = true
+http.workspace = true
+http-body.workspace = true
+tokio.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_urlencoded.workspace = true
+base64.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+hex.workspace = true
+constant_time_eq.workspace = true
+zeroize.workspace = true
+ulid.workspace = true
+ipnet.workspace = true
+url.workspace = true
+thiserror.workspace = true
+lz4_flex.workspace = true
+
+worker = { workspace = true, optional = true }
+wasm-bindgen = { workspace = true, optional = true }
+wasm-bindgen-futures = { workspace = true, optional = true }
+rusqlite = { workspace = true, optional = true }
+
+[dev-dependencies]
+futures.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+rusqlite.workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "storeos-api-key"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 API Key module (`packages/modules/api_key`): publishable & salted secret keys, constant-time verification, revoke grace period, origin isolation, and sales channel scoping."
+
+[lints]
+workspace = true
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+futures.workspace = true

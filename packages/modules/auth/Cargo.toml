@@ -1,0 +1,27 @@
+[package]
+name = "storeos-auth"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Authentication module (`packages/modules/auth`): AuthIdentity, ProviderIdentity, Email/Password, MFA TOTP & recovery codes, verification tokens, password resets, BYO OTP, OAuth/OIDC PKCE, and trusted devices."
+
+[lints]
+workspace = true
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+storeos-rbac.workspace = true
+storeos-user.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+base64.workspace = true
+url.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+futures.workspace = true

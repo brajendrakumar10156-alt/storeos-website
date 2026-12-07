@@ -1,0 +1,45 @@
+[package]
+name = "storeos-cart"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Omnichannel Cart, Multi-Seller Split Checkout, Exact Decimal Totals, Context Hashing, B2B Procurement, Recovery & Reorder (`packages/modules/cart`)."
+
+[lints]
+workspace = true
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+storeos-currency.workspace = true
+storeos-region.workspace = true
+storeos-stock-location.workspace = true
+storeos-locking.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+strum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rust_decimal.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+constant_time_eq.workspace = true
+hex.workspace = true
+ulid.workspace = true
+
+[dev-dependencies]
+futures.workspace = true
+storeos-store.workspace = true
+storeos-product.workspace = true
+storeos-inventory.workspace = true
+storeos-pricing.workspace = true
+storeos-promotion.workspace = true
+storeos-tax.workspace = true
+storeos-fulfillment.workspace = true
+storeos-payment.workspace = true
+storeos-customer.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+rusqlite.workspace = true

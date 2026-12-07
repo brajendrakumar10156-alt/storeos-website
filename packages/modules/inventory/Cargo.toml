@@ -1,0 +1,30 @@
+[package]
+name = "storeos-inventory"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Inventory module (`packages/modules/inventory`): SKUs, Multi-Location Stock Levels, Sorted Lock-Protected Checkout Holds with TTL, Immutable Stock Movements Ledger, FEFO Expiry Lots, and Dropship Economics."
+
+[lints]
+workspace = true
+
+[features]
+default = ["exports"]
+exports = ["dep:rust_xlsxwriter"]
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+storeos-locking.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rust_xlsxwriter = { workspace = true, optional = true }
+
+[dev-dependencies]
+futures.workspace = true
+storeos-stock-location.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+rusqlite.workspace = true

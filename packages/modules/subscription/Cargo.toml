@@ -1,0 +1,43 @@
+[package]
+name = "storeos-subscription"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Recurring Commerce Subscriptions, e-Mandates, RBI 24h Pre-Debit Shield, Calendar Anchor & Proration Engine (`packages/modules/subscription`)."
+
+[lints]
+workspace = true
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+storeos-store.workspace = true
+storeos-currency.workspace = true
+storeos-customer = { path = "../customer", default-features = false }
+storeos-payment.workspace = true
+storeos-tax = { path = "../tax", default-features = false }
+storeos-notification.workspace = true
+storeos-locking.workspace = true
+
+chrono.workspace = true
+constant_time_eq.workspace = true
+futures.workspace = true
+getrandom.workspace = true
+hex.workspace = true
+hmac.workspace = true
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+strum.workspace = true
+thiserror.workspace = true
+ulid.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+futures.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+rusqlite.workspace = true

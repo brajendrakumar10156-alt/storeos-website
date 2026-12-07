@@ -1,0 +1,25 @@
+[package]
+name = "storeos-payment"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Multi-Gateway Payment Orchestration, South Asia & Global Connectors, Integrity, Routing, Webhooks, Capture & Refunds (`packages/modules/payment`)."
+
+[lints]
+workspace = true
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rust_decimal.workspace = true
+hex.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+futures.workspace = true

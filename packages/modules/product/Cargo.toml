@@ -1,0 +1,30 @@
+[package]
+name = "storeos-product"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Product & PIM Catalog module (`packages/modules/product`): Products, Variants, Option/Swatch Matrices & Exclusions, Materialized Category Trees, Convertible Smart Collections, Combos, Digital Downloads, Cross-Sells, Custom Columns, 301 Redirects, and Bulk CSV/XLSX Import-Export."
+
+[lints]
+workspace = true
+
+[features]
+default = ["exports"]
+exports = ["dep:rust_xlsxwriter"]
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rust_xlsxwriter = { workspace = true, optional = true }
+
+[dev-dependencies]
+futures.workspace = true
+storeos-inventory.workspace = true
+storeos-sales-channel.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+rusqlite.workspace = true

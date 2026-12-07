@@ -1,0 +1,21 @@
+[package]
+name = "storeos-mod-common"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Shared StoreOS V2 module helpers: D1 schema bootstrap, atomic Outbox commits, tenant/RBAC guards, row extractors, SVG sanitizer, and test doubles."
+
+[lints]
+workspace = true
+
+[dependencies]
+storeos-kernel.workspace = true
+chrono.workspace = true
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+futures.workspace = true

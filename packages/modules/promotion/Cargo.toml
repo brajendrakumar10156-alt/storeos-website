@@ -1,0 +1,48 @@
+[package]
+name = "storeos-promotion"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Unified Admin-Configurable Promotion Engine, Rule AST, Bundles, Slabs, GST Sec 15(3), Marketplace Split & Payment Offer Quotes (`packages/modules/promotion`)."
+
+[lints]
+workspace = true
+
+[features]
+default = ["exports"]
+exports = ["dep:rust_xlsxwriter"]
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+storeos-currency.workspace = true
+storeos-region.workspace = true
+bitflags.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+strum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rust_decimal.workspace = true
+rust_xlsxwriter = { workspace = true, optional = true }
+sha2.workspace = true
+hmac.workspace = true
+constant_time_eq.workspace = true
+zeroize.workspace = true
+hex.workspace = true
+ulid.workspace = true
+getrandom.workspace = true
+
+[dev-dependencies]
+futures.workspace = true
+storeos-product.workspace = true
+storeos-pricing.workspace = true
+storeos-customer.workspace = true
+storeos-tax.workspace = true
+storeos-payment.workspace = true
+storeos-sales-channel.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+rusqlite.workspace = true

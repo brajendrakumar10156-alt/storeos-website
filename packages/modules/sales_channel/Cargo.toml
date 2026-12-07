@@ -1,0 +1,20 @@
+[package]
+name = "storeos-sales-channel"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Sales Channel module (`packages/modules/sales_channel`): channels, product/location/API-key links, sealed pixels, creator affiliates, live funnel, SEO/GEO & feeds."
+
+[lints]
+workspace = true
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+futures.workspace = true

@@ -1,0 +1,21 @@
+[package]
+name = "storeos-user"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 User, Multi-Store ShopMembership, & Invite module combining global Users/Invites, multi-store memberships, and StoreOS IST shift/panic-revoke hardening."
+
+[lints]
+workspace = true
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+storeos-rbac.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+futures.workspace = true

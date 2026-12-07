@@ -1,0 +1,48 @@
+[package]
+name = "storeos-fulfillment"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Omnichannel Fulfillment, Zones, Volumetric Packaging, Pick-Pack-Ship FSM, Multi-Carrier India Logistics, NDR, COD Remittance, e-Waybill & Dispatch Labels (`packages/modules/fulfillment`)."
+
+[lints]
+workspace = true
+
+[features]
+default = ["exports"]
+exports = ["dep:pdf-writer", "dep:rust_xlsxwriter"]
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+storeos-currency.workspace = true
+storeos-region.workspace = true
+storeos-stock-location.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+strum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rust_decimal.workspace = true
+pdf-writer = { workspace = true, optional = true }
+rust_xlsxwriter = { workspace = true, optional = true }
+sha2.workspace = true
+hmac.workspace = true
+constant_time_eq.workspace = true
+zeroize.workspace = true
+hex.workspace = true
+ulid.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+futures.workspace = true
+storeos-store.workspace = true
+storeos-product.workspace = true
+storeos-inventory.workspace = true
+storeos-tax.workspace = true
+storeos-payment.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+rusqlite.workspace = true

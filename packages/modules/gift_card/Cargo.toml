@@ -1,0 +1,36 @@
+[package]
+name = "storeos-gift-card"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Gift Card Financial Liability Engine: MPV/SPV India GST Sec 12(4), Crockford CSPRNG Codes, Zero-Plaintext Storage, Argon2id PIN Lockout, 2-Phase Cart Holds, Double-Entry Ledger, Batch Minting, Custom Designs, Scheduled Delivery, Wallet Pass Manifest & Store Credit Claim (`packages/modules/gift_card`)."
+
+[lints]
+workspace = true
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+storeos-currency.workspace = true
+storeos-customer = { path = "../customer", default-features = false }
+storeos-tax = { path = "../tax", default-features = false }
+
+chrono.workspace = true
+constant_time_eq.workspace = true
+futures.workspace = true
+getrandom.workspace = true
+hex.workspace = true
+hmac.workspace = true
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+strum.workspace = true
+thiserror.workspace = true
+ulid.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+rusqlite.workspace = true

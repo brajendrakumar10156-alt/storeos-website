@@ -1,0 +1,21 @@
+[package]
+name = "storeos-currency"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "StoreOS V2 Currency, Exact Fixed-Point FX Conversion & Multi-Currency Settlement module (`packages/modules/currency`)."
+
+[lints]
+workspace = true
+
+[dependencies]
+storeos-kernel.workspace = true
+storeos-mod-common.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rust_decimal.workspace = true
+
+[dev-dependencies]
+futures.workspace = true

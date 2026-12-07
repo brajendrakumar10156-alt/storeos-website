@@ -1,0 +1,42 @@
+# Rust / Cargo build outputs (keep Cargo.lock tracked)
+/target/
+**/*.rs.bk
+*.pdb
+
+# Node / JS / Wrangler / Frontend builds
+node_modules/
+.wrangler/
+.next/
+dist/
+build/
+.turbo/
+.vite/
+*.tsbuildinfo
+
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local databases & temporary artifacts
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.wasm.gz
+.superpowers/
+
+# OS / Editor cruft
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
