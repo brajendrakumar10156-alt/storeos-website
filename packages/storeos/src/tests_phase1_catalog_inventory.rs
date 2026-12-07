@@ -28,8 +28,8 @@ fn admin_catalog_full_pim_and_rbac_matrix() {
             &state,
             &shop,
             &staff_uid,
-            "catalog_manager",
-            r#"["product:create","product:read","product:update","product:delete","product_variant:create","product_variant:read","product_variant:update","product_variant:delete","product_category:create","product_category:read","product_category:update","product_collection:create","product_collection:read","product_collection:update","smart_view:create","smart_view:read"]"#,
+            "catalog",
+            r#"["product:*","product_variant:*","product_category:*","product_collection:*","price_list:*","smart_view:*"]"#,
             now,
         )
         .await;
