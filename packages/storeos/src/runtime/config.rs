@@ -187,6 +187,9 @@ impl OrchestratorConfig {
         }
     }
 
+    /// Cloudflare Paid (`$5/mo`): `64 MiB` uncompressed upload, up to `5 min` CPU (`30s` default),
+    /// `10,000` subrequests/req, and pay-as-you-go above `10M` req/mo, `50M` D1 writes/mo,
+    /// `25B` D1 reads/mo (`10 GB` max per D1 DB). Daily caps below serve as soft usage guardrails.
     pub fn for_cf_paid_5() -> Self {
         let mut cfg = Self::for_cf_free();
         cfg.environment_name = "cloudflare-paid-5".to_string();

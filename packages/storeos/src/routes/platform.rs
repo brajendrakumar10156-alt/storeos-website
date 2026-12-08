@@ -5,7 +5,7 @@ use crate::gateway::auth_extractors_ops::PlatformAdminCtx;
 use crate::gateway::envelope::{ApiError, ApiResponse};
 use crate::runtime::switch_router::UpdateRuntimeSwitchInput;
 use crate::state::AppState;
-use axum::extract::State;
+use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::response::Response;
 use axum::routing::{get, post};
@@ -20,10 +20,13 @@ pub fn platform_router() -> Router<AppState> {
     let r = Router::new()
         .route("/platform/runtime/quota-status", get(quota_status_handler))
         .route("/platform/runtime/switch", post(flip_runtime_switch_handler))
-        .route("/platform/heavy-jobs", post(enqueue_heavy_job_handler));
+        .route("/platform/heavy-jobs", post(enqueue_heavy_job_handler))
+        .route("/platform/heavy-jobs/{id}", get(get_heavy_job_handler));
 
     #[cfg(feature = "surface-billing-ops")]
-    let r = r.merge(crate::routes::platform_billing::platform_billing_router());
+    let r = r
+        .merge(crate::routes::platform_billing::platform_billing_router())
+        .merge(crate::routes::platform_extra::platform_extra_router());
 
     r
 }
@@ -144,6 +147,37 @@ async fn enqueue_heavy_job_handler(
 
     match res {
         Ok(v) => ApiResponse::with_status(StatusCode::ACCEPTED, req_id, v, None, false, false),
+        Err(e) => ApiError::from(e).into_response_with_id(req_id),
+    }
+}
+
+async fn get_heavy_job_handler(
+    State(state): State<AppState>,
+    plat: PlatformAdminCtx,
+    Path(id): Path<String>,
+) -> Response {
+    let req_id = plat.edge.request_id.clone();
+    let res = state
+        .try_run_local(move |env| {
+            Box::pin(async move {
+                plat.guard_platform_read("platform_heavy_jobs", "read")?;
+                let row = env
+                    .store()
+                    .query_one_opt(
+                        "SELECT id, shop_id, job_kind, requested_by, params_sha256, dispatch_mode, job_state, r2_result_key, error_message, job_version, created_at_ms, updated_at_ms, expires_at_ms
+                         FROM heavy_jobs WHERE id = ? LIMIT 1",
+                        vec![id.clone().into()],
+                    )
+                    .await?
+                    .ok_or_else(|| EngineError::NotFound { entity: "heavy_job".into(), id })?;
+                Ok::<Value, EngineError>(Value::Object(row))
+            })
+        })
+        .await
+        .and_then(|r| r);
+
+    match res {
+        Ok(v) => ApiResponse::ok(req_id, v),
         Err(e) => ApiError::from(e).into_response_with_id(req_id),
     }
 }

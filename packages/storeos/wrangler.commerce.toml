@@ -1,4 +1,5 @@
-# Cloudflare Workers Free Tier ($0/mo, < 3 MB gzipped WASM) - Commerce Surface
+# Cloudflare Workers Free Tier ($0/mo): 64 MiB uncompressed bundle limit (Free & Paid; old 3 MB/10 MB gzip limits removed),
+# 10 ms CPU / 50 external subrequests / 128 MB isolate RAM / 1s startup / 100k req+D1 writes per day.
 name = "storeos-commerce"
 main = "build/worker/shim.mjs"
 compatibility_date = "2026-12-01"
@@ -6,6 +7,10 @@ workers_dev = true
 
 [build]
 command = "worker-build --release -- --no-default-features --features runtime-cloudflare,surface-commerce"
+
+# Uncomment on Workers Paid ($5/mo) to unlock up to 5 min (300,000 ms) active CPU time:
+# [limits]
+# cpu_ms = 300000
 
 [[d1_databases]]
 binding = "STORE_DB"

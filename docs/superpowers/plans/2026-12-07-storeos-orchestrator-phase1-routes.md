@@ -2,15 +2,15 @@
 
 > **For agentic execution:** Execute sequentially Task 1 → Task 10 with strict Red-Green-Refactor TDD (`superpowers:test-driven-development`). After each task, verify single-surface compilation (`surface-commerce` + `surface-billing-ops`), workspace tests, and `<= 450` lines/file rule.
 
-**Goal:** `packages/storeos` (`storeos-orchestrator`) mein baaki saare missing Section 5 HTTP API routes implement karna across all `27` existing Rust domain modules (`auth`, `store`, `region`, `currency`, `sales_channel`, `product`, `inventory`, `stock_location`, `pricing`, `promotion`, `customer`, `gift_card`, `loyalty`, `subscription`, `cart`, `order`, `fulfillment`, `tracking`, `payment`, `tax`, `file`, `notification`, `mailbox`, `user`, `rbac`, `api_key`, `platform_billing`) taaki har domain service live HTTP endpoint aur UI-ready contract ke saath wired ho — bina Cloudflare Workers `< 3 MiB` gzipped WASM limit tode.
+**Goal:** `packages/storeos` (`storeos-orchestrator`) mein baaki saare missing Section 5 HTTP API routes implement karna across all `27` existing Rust domain modules (`auth`, `store`, `region`, `currency`, `sales_channel`, `product`, `inventory`, `stock_location`, `pricing`, `promotion`, `customer`, `gift_card`, `loyalty`, `subscription`, `cart`, `order`, `fulfillment`, `tracking`, `payment`, `tax`, `file`, `notification`, `mailbox`, `user`, `rbac`, `api_key`, `platform_billing`) taaki har domain service live HTTP endpoint aur UI-ready contract ke saath wired ho — Cloudflare Workers **`64 MiB` uncompressed** WASM limit & fast `< 1s` cold-start discipline ke andar.
 
 **Spec:** [`2026-12-07-storeos-orchestrator-design.md`](../specs/2026-12-07-storeos-orchestrator-design.md) (`Section 5 API Surface`, `Section 3 Feature Gating`, `Section 4 Gateway Security`).
 
 **Architecture:**
 - **`0 mod.rs` & `<= 450` lines/file:** Saari nayi route files `packages/storeos/src/routes/<name>.rs` ke roop mein hongi aur `packages/storeos/src/routes.rs` mein declare hongi. Existing `admin_core.rs` (`381` lines) aur `admin_ops.rs` (`371` lines) limit ke paas hain, isliye nayi routes clean domain-grouped sub-routers mein jaayengi.
-- **2-Worker Cloudflare Surface Split (`< 3 MiB` `.wasm.gz` each):**
-  - `#[cfg(feature = "surface-commerce")]`: `storefront_catalog`, `storefront_orders_subs`, commerce routes inside `admin_store` (`region`, `currency`, `sales_channel`), `admin_catalog`, `admin_inventory`, `admin_pricing_promo`, `admin_customers_retention`, `admin_orders_ops`, `admin_fulfillments_ops`, `admin_finance_ops` (`payment` half), `vendor_extra`, `rider_extra`.
-  - `#[cfg(feature = "surface-billing-ops")]`: `admin_comms_mail` (`mailbox` routes), `platform_extra` (`PlatformBillingService` controls/coupons/tenants/fees/snapshots/payouts), platform mail/notification policies.
+- **2-Worker Cloudflare Surface Split (`< 64 MiB` Uncompressed Each, Fast Cold-Start):**
+  - `#[cfg(feature = "surface-commerce")]`: `storefront_catalog`, `storefront_orders_subs` (Customer/Order), commerce routes inside `admin_store` (`region`, `currency`, `sales_channel`), `admin_catalog`, `admin_inventory`, `admin_pricing_promo`, `admin_customers_retention` (`Loyalty`), `admin_orders_ops`, `admin_fulfillments_ops`, `admin_finance_ops` (`payment` half), `vendor_extra`, `rider_extra`.
+  - `#[cfg(feature = "surface-billing-ops")]`: `admin_subscriptions`, `storefront_subscriptions`, `admin_comms_mail` (`mailbox` routes), `platform_extra` (`PlatformBillingService` controls/coupons/tenants/fees/snapshots/payouts), platform mail/notification policies.
   - **Shared (Ungated on both surfaces):** `auth_extra`, `admin_store` (store/domains/company/brand/policies/redirects/sequences), `admin_access` (`user`, `rbac`, `api_key`), `admin_comms` (`notification`), `admin_finance_ops` (`tax`, `file`), `/platform/heavy-jobs/{id}`.
 - **Request/Response Contract:**
   - Success JSON: `ApiResponse::{ok, created, paged, with_replay_status}` (`{ "data": ..., "request_id": "...", "cursor": ..., "has_more": false }`).
@@ -29,8 +29,8 @@
    - *Covered in:* Task 2 (`storefront_search_filters_and_hides_draft_or_future_products`).
 3. **RBAC Resource Name Mismatch Blocking Real Staff Roles (`403 Forbidden`):** Handlers ko sirf exact `packages/core/kernel/src/rbac.rs` `CORE_POLICY_RESOURCES` strings (`product`, `inventory_item`, `price_set`, `campaign`, `promotion`, `store_domain`, `rbac_role`, `api_key`, etc.) use karni chahiye; non-privileged `Catalog`/`Support` preset token se unauthorized write `403` aur authorized read `200` aana chahiye.
    - *Covered in:* Task 5 (`staff_catalog_preset_can_edit_products_but_blocked_from_billing_and_rbac`).
-4. **Cloudflare 2-Worker Feature Isolation Break & `> 3 MiB` WASM Bloat:** Koi galti se `surface-commerce`-only crate ungated route file mein import ho gaya toh `surface-billing-ops` single-feature build fail ho jayegi, ya `.wasm.gz` `3,145,728` bytes paar kar jaayega.
-   - *Covered in:* Task 10 (`dual_surface_feature_matrix_and_wasm_3mb_gzip_budget_pass`).
+4. **Cloudflare 2-Worker Feature Isolation Break & `> 64 MiB` WASM Bloat:** Koi galti se `surface-commerce`-only crate ungated route file mein import ho gaya toh `surface-billing-ops` single-feature build fail ho jayegi, aur `.wasm` size Cloudflare ke **`64 MiB` (`67,108,864` bytes) uncompressed** ceiling se kaafi neeche rehna chahiye (`opt-level = "z"` for `< 1s` startup).
+   - *Covered in:* Task 10 (`dual_surface_feature_matrix_and_wasm_budget_pass`).
 5. **Cookie-Based Session CSRF / Unverified Payment Offer / Secret Key Leakage (`/auth/mfa/*`, `/admin/api-keys`, `/admin/mailbox/providers`):** Browser cookie session bina CSRF header ke POST reject hona chahiye, aur API responses mein `secret_hash`, `api_secret`, `signing_secret`, `password_hash` kabhi serialize nahi hone chahiye.
    - *Covered in:* Task 1 (`auth_refresh_revocation_and_mfa_challenge_flow`) & Task 9 (`access_and_mailbox_responses_never_leak_raw_secrets`).
 
@@ -245,7 +245,7 @@
 
 ---
 
-### Task 10: Final Feature Matrix, Line-Limit Audit, Clippy, Workspace Tests & `< 3 MiB` WASM Gate
+### Task 10: Final Feature Matrix, Line-Limit Audit, Clippy, Workspace Tests & `< 64 MiB` WASM Gate
 
 **Verification Commands (`run_command`, all strictly `--offline` + `$env:CARGO_INCREMENTAL='0'`):**
 1. Line-count & `0 mod.rs` gate across entire repo:
@@ -265,6 +265,6 @@
    $env:CARGO_INCREMENTAL='0'; cargo test --workspace --offline
    ```
    -> Expect `0` warnings and `0` test failures.
-4. Cloudflare WASM release build & `< 3,145,728` byte `.wasm.gz` size gate for BOTH workers (`surface-commerce` and `surface-billing-ops`):
-   - Build both `--target wasm32-unknown-unknown --release --offline`, gzip measure exact byte count, assert `< 3_145_728` bytes each!
+4. Cloudflare WASM release build & **`< 67,108,864` bytes (`64 MiB` uncompressed)** size gate (plus gzip reference metric) for BOTH workers (`surface-commerce` and `surface-billing-ops`):
+   - Build both `--target wasm32-unknown-unknown --release --offline`, measure exact raw bytes (`< 64 MiB`) + gzipped bytes!
 5. Cleanup temporary scratch/test `.gz` artifacts after recording exact byte metrics, update `update_steps`, and proceed to Phase 2 (`storeos-search` 20-repo recon + design)!

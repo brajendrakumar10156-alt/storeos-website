@@ -1,4 +1,4 @@
-#![allow(clippy::expect_used)]
+#![allow(clippy::expect_used, clippy::indexing_slicing)]
 
 use crate::build_router;
 use crate::gateway::GatewayConfig;
@@ -9,7 +9,7 @@ use axum::http::{Method, StatusCode};
 use serde_json::json;
 use storeos_inventory::SupplierMode;
 use storeos_kernel::types::UserId;
-use storeos_product::ProductStatus;
+use storeos_product::{CollectionMode, ProductStatus, SmartRule};
 use storeos_stock_location::{CoordE7, GeofenceZoneKind, LocationKind};
 
 #[test]
@@ -84,7 +84,11 @@ fn admin_catalog_full_pim_and_rbac_matrix() {
 
         let (st_col, col_val) = call_json(
             &mut router, Method::POST, "/admin/collections", &h_own_ref,
-            Some(json!({ "title": "Best Sellers" })),
+            Some(json!({
+                "title": "Best Sellers",
+                "collection_mode": CollectionMode::Smart,
+                "rules": [SmartRule::InventoryStockGt(0)]
+            })),
         ).await;
         assert_eq!(st_col, StatusCode::CREATED, "create collection: {col_val}");
         let col_id = json_str(&col_val, &["data", "id"]).expect("col_id").to_string();

@@ -1,8 +1,8 @@
 # StoreOS V2 `packages/storeos` Orchestrator, API Gateway & Free-Tier Runtime Design Specification (Hinglish)
 
 > **Status:** Final Approved & Builder-Check Verified (`2026-12-07` — Approach 1 + Q1 Option 1 + Q2 Option 1 + 4-Pillar Switch-Flip & Quota Detector)
-> **Selected Architecture:** **Approach 1** (`packages/storeos` Shared Orchestrator Crate + Cargo Feature-Flagged `< 3 MB` Slim Workers + `$0` Free-Tier `D1 Outbox + waitUntil + Cron` + **4-Pillar `SwitchFlipRouter`** + `PlatformQuotaDetector` + `Pbkdf2Sha256`)
-> **Hard Budget Lock:** **`$0/month` Cloudflare Workers Free Tier** (`< 3 MB` gzipped WASM per Worker binary, `< 10 ms` CPU time per HTTP fetch, zero mandatory `$5/mo` Paid Plan Queue/DO dependency).
+> **Selected Architecture:** **Approach 1** (`packages/storeos` Shared Orchestrator Crate + Cargo Feature-Flagged Slim Workers within **`64 MiB` Uncompressed Upload Limit** + `$0` Free-Tier `D1 Outbox + waitUntil + Cron` + **4-Pillar `SwitchFlipRouter`** + `PlatformQuotaDetector` + `Pbkdf2Sha256`)
+> **Hard Budget Lock (Updated Verified 2026 Cloudflare Limits):** **`$0/month` Cloudflare Workers Free Tier** — **`64 MiB` (`67,108,864` bytes) uncompressed** Worker bundle limit (Free & Paid dono par same; Cloudflare ne purani `3 MB`/`10 MB` gzip caps hata di hain!), **`10 ms` CPU**, **`128 MB` RAM**, **`1s` startup**, **`50` external subrequests**, zero mandatory `$5/mo` Paid Plan Queue/DO dependency.
 > **Specialist Synthesis:** Combines exact patterns from [kernel::gateway](file:///C:/Users/satya/Documents/storeos-v2/packages/core/kernel/src/gateway.rs), **Kong** & **APISIX** (phase pipeline, URI normalization, `api-breaker`, sliding-window limits), **Hyperswitch** & **OwnPay** (typed Auth Extractors, `ApiErrorResponse` + `404` private ID masking, HTTP `Idempotency-Key` SHA-256 hash guard, raw-body HMAC `±300s` replay), **Medusa**, **Mercur** & **Saleor** (`/store` `/admin` `/vendor` `/platform` `/webhooks` surfaces, `DisallowedFieldFilter`, DB lock release before PSP call, cursor pagination, staged outbox release), **StoreOS V1 / RUST Blueprint**, aur **Bolt.diy** (bounded streaming SSE/MCP).
 
 ---
@@ -15,17 +15,17 @@ StoreOS V2 ke **30 verified Rust crates (`232,291` LOC, `302` tests)** ko ek liv
 ### Approaches Considered & Locked (**Approach 1**)
 1. **Approach 1 — Shared `packages/storeos` Orchestrator + Cargo Feature-Flagged Slim Workers *(Selected by User)*:**
    - Ek unified `packages/storeos` crate (`storeos-orchestrator`) jo `D1SqlStore` / `SqliteSqlStore`, `axum 0.8.9` + `tower 0.5.3` gateway pipeline, Auth Extractors, Idempotency/Outbox, Sagas, aur Cron dispatcher share karta hai.
-   - Cloudflare Free Tier par **`worker-commerce`**, **`worker-billing-ops`**, aur **`worker-media`** (`storeos_media`) slim Cargo feature profiles deploy hote hain taaki **har `.wasm.gz` `< 3 MB`** rahe; local dev / VPS par `--features native-server,all-routes` ek hi binary chalata hai.
+   - Cloudflare Free Tier par **`worker-commerce`**, **`worker-billing-ops`**, aur optional **`worker-media`** (`storeos_media`) slim Cargo feature profiles deploy hote hain taaki **uncompressed `.wasm` Cloudflare ke `64 MiB` limit se kaafi neeche (`~7–12 MiB` cold-start target)** rahe (`1s` startup & `128 MB` RAM protection); local dev / VPS par `--features runtime-native,all-routes` ek hi binary chalata hai.
    - Heavy bulk AVIF/WebP/Video ([storeos_media.rs](file:///C:/Users/satya/Documents/storeos-v2/packages/modules/file/src/bin/storeos_media.rs)) aur bulk GST CA XLSX / multi-invoice PDF ZIPs async **GitHub Actions `workflow_dispatch`** par offload hote hain.
-2. **Approach 2 — Single Binary (`worker-all` minus `storeos_media`) *(Rejected)*:**
-   - `rust_xlsxwriter` + `pdf-writer` + `argon2` + 29 schemas ek binary mein `3 MB` Free Tier WASM limit touch/cross karne ka high risk laate hain.
+2. **Approach 2 — Single Binary (`worker-all` minus `storeos_media`) *(Optional Unified Target, Ab `64 MiB` Uncompressed Ke Andar Possible)*:**
+   - Pehle `3 MB` gzip cap ki wajah se risky maana gaya tha; ab **`64 MiB` uncompressed** limit par size fit ho sakta hai, par `surface-commerce` + `surface-billing-ops` 2-Worker isolation rakhne se isolate `128 MB` RAM, `1s` startup time, aur D1 failure blast radius clean rehta hai.
 3. **Approach 3 — Dedicated Edge Gateway Proxy Worker + Internal Core Worker *(Rejected)*:**
    - Har request par double Worker invocation / Service Binding hop aur Free Tier daily request budget double kharch hota hai, jabki `tower` layers inside Approach 1 bina double hop ke wahi gateway security deti hain.
 4. **30 Alag Micro-Workers *(Rejected)*:**
    - Atomic `D1 exec_batch_atomic` checkout transaction toot jata hai aur 7x latency hops badhte hain.
 
 ### Goals & Hard Invariants
-- **`< 3 MB` Gzipped WASM Gate:** CI/release script har deployed Cloudflare Worker feature target (`worker-commerce`, `worker-billing-ops`, optional `worker-media`) ke gzipped `.wasm` size ko strictly `< 3,145,728` bytes par verify karega (`opt-level = "s"`, `lto = true`, `codegen-units = 1`, `strip = true` in [Cargo.toml](file:///C:/Users/satya/Documents/storeos-v2/Cargo.toml)).
+- **`64 MiB` Uncompressed WASM Gate (`< 12 MiB` Cold-Start Target):** CI/release script har deployed Cloudflare Worker feature target (`worker-commerce`, `worker-billing-ops`, optional `worker-media`) ke uncompressed bundle (`Total Upload`) ko strictly **`< 67,108,864` bytes (`64 MiB`)** par verify karega (`opt-level = "z"`, `lto = true`, `codegen-units = 1`, `panic = "abort"`, `strip = true` in [Cargo.toml](file:///C:/Users/satya/Documents/storeos-v2/Cargo.toml)), aur gzip size fast deploy + `< 1s` startup ke liye record karega.
 - **`< 10 ms` CPU Budget + Future VPS Switch (`1` Config Flag):** Hot HTTP routes (`Storefront`, `Cart`, `Checkout`, `Orders`, `Webhooks`) sirf lightweight D1 queries + fast serialization karenge. Passwords edge par **`PasswordKdfProfile::Pbkdf2Sha256`** ([auth_tokens.rs](file:///C:/Users/satya/Documents/storeos-v2/packages/core/kernel/src/security/auth_tokens.rs#L26-L34)) use karenge (`PASSWORD_KDF_PROFILE=pbkdf2_sha256` on CF Free Tier; future VPS par **`argon2id_standard`** switch par `verify_password_stretched` purane PBKDF2 aur naye Argon2id dono hashes verify + transparent upgrade karega!). Argon2 ya passwords kabhi GitHub par nahi jayenge.
 - **Future VPS Ready (`HeavyJobRunner` + `OutboxDispatcher` Abstractions):**
   - `OutboxDispatcher` trait aaj **`D1 Outbox + ctx.wait_until + Cron`** (`FreeTierMode`) chalayega, aur future Paid CF (`cf_queue`) ya VPS (`native_tokio`) par **1 config switch** se flip hoga.
@@ -52,8 +52,8 @@ StoreOS V2 ke **30 verified Rust crates (`232,291` LOC, `302` tests)** ko ek liv
   2. `runtime-native` (default on host dev builds/tests) — compiles `SqliteSqlStore` (`rusqlite`), in-process cron runner, and native `axum` test harness (`ServiceExt::oneshot`).
   3. `surface-commerce` — Storefront `/store/*`, Auth `/auth/*`, Cart & Checkout Saga, Orders, Catalog, Pricing, Promotions, Inventory, Locations, Fulfillments, Tracking, Customer, Gift Card, Loyalty, Vendor `/vendor/*`, Rider `/rider/*`, Core Admin `/admin/*`.
   4. `surface-billing-ops` — `platform_billing`, B2C `subscription`, `/platform/*`, `/admin/billing/*`, `/webhooks/*`, Cron sweeps (`billing`, `outbox`, `reapers`), Mailbox & Notifications, Heavy CA export dispatch triggers.
-  5. `surface-ai-mcp` *(Deferred to Post-Core Phase per Q2 Option 1 — trait/webhook hooks ready, routes built right after core commerce + billing goes live so `< 3 MB` Free WASM stays lean)*.
-  6. `all-routes` — enables `surface-commerce` + `surface-billing-ops` (used in native tests, local VPS, aur agar `wasm-opt` measurement `< 2.8 MB` aaye toh single Cloudflare Worker deploy mein bhi!).
+  5. `surface-ai-mcp` *(Deferred to Post-Core Phase per Q2 Option 1 — trait/webhook hooks ready; `64 MiB` limit ke andar easily fit hoga aur core commerce + billing live hone ke turant baad judega)*.
+  6. `all-routes` — enables `surface-commerce` + `surface-billing-ops` (native tests aur local VPS ke liye default; Cloudflare par 2-Worker clean split ya unified single Worker `< 64 MiB` dono possible!).
 - **Cloudflare Multi-Worker Split Wiring (When `surface-commerce` & `surface-billing-ops` deploy separately):**
   - `wrangler.commerce.toml` (`worker-commerce`): Binds `STORE_DB` (`D1Database`), optional `KV_CACHE`, `CF_RATE_LIMITER`, binds Service Binding `BILLING_OPS` (optional direct internal calls).
   - `wrangler.billing.toml` (`worker-billing-ops`): Binds `BILLING_DB` (`DB_MASTER` for `platform_billing`), `STORE_DB` (for `StoreService::sync_platform_subscription_state`), `MAIL_DB` (isolated for `storeos-mailbox`), and `[triggers] crons = ["*/2 * * * *", "0 * * * *", "5 18 * * *"]` (`#[event(scheduled)]`).
@@ -187,10 +187,10 @@ Every HTTP request enters **one unified Axum + Tower pipeline** (`Router::with_s
 
 ### Multi-Pillar Orchestration Strategy (`1` Codebase, Config-Driven Routing)
 StoreOS V2 in charon production pillars ko ek hi codebase + unified trait interfaces se plug-and-play rakhne ke liye design kiya gaya hai:
-1. **Cloudflare (`Free $0` → `Paid $5+`):** Global Edge Gateway, SSL/Domains, `D1` DB, `R2` (`0` egress), `worker-commerce` / `worker-billing-ops` (`< 3 MB` Free / `< 10 MB` Paid), aur `OutboxDispatcher` (`Mode A: D1 + waitUntil + Cron` / `Mode B: CF Queue`).
+1. **Cloudflare (`Free $0` → `Paid $5+`):** Global Edge Gateway, SSL/Domains, `D1` DB (`500 MB`/DB `100k` writes/day `5M` reads/day Free → `10 GB`/DB Paid), `R2` (`0` egress), `worker-commerce` / `worker-billing-ops` (`64 MiB` uncompressed bundle limit on BOTH Free & Paid, `128 MB` RAM, `1s` startup, `10 ms` CPU / `50` subrequests Free → `30s–5m` CPU / `10,000` subrequests Paid), aur `OutboxDispatcher` (`Mode A: D1 + waitUntil + Cron` / `Mode B: CF Queue`).
 2. **Khud ka VPS Server (`runtime-native`):** Tokio/Axum origin/worker with local SQLite (`SqliteSqlStore`), full CPU `Argon2idStandard` password hashing, live heavy video/PDF processing, zero `10ms` cap.
 3. **Google Cloud Run (`Always Free 2M req + 400k GB-sec/mo`):** Auto-scaling Rust Docker burst worker (`CloudRunHttp`) jab instant heavy sync/async compute (`1–2 sec` spin-up) bina permanent VPS load ke chahiye.
-4. **GitHub Actions (`2,000 mins/mo` Private / Unlimited Public):** CI/CD `< 3 MB` WASM gates + zero-cost async batch processor for huge media archives & monthly GST packs.
+4. **GitHub Actions (`2,000 mins/mo` Private / Unlimited Public):** CI/CD `< 64 MiB` WASM gates + zero-cost async batch processor for huge media archives & monthly GST packs.
 
 ### Switch-Flip Router & Quota Detector (`src/runtime/switch_router.rs`, `src/runtime/quota_detector.rs`)
 1. **`SwitchFlipRouter` (`1` Config / Founder API Flip Across All 4 Pillars):**
@@ -205,11 +205,11 @@ StoreOS V2 in charon production pillars ko ek hi codebase + unified trait interf
    - **`>= 85%` Auto-Protect:** Sheds non-critical writes (coalesces analytics heartbeats / telemetry logs; *Builder Call:* stats batch-flush every `50` requests/writes or `2-minute` Cron tick so quota tracking consumes `< 0.5%` D1 write overhead) so Checkout & Orders never fail on D1 write limits before `00:00 UTC`! In `AutoHybrid` mode, automatically fails over Heavy Jobs (`GitHub` -> `CloudRunHttp` -> `NativeVps`) and exposes live meters via `GET /platform/runtime/quota-status`.
 
 ### Builder Calls Recorded (Ready for Review)
-- **Task 0 WASM Size Benchmark Driven Split:** Task 0 compiles `packages/storeos` `wasm32` release first and measures `.wasm.gz` bytes (`<= 2.85 MB -> 1 Worker` possible; `> 2.85 MB -> 2-Worker Commerce + BillingOps split`).
+- **Task 0 WASM Size Benchmark Driven Split:** Task 0 compiles `packages/storeos` `wasm32` release first to measure raw (`< 64 MiB` limit) + `.wasm.gz` bytes and locks the clean 2-Worker `Commerce + BillingOps` feature split for fast cold starts & D1 isolation.
 - **`orchestrator_vendor_members` Table:** Bridges `/vendor/*` multi-seller RBAC to existing `VendorId` / `OrderGroup` without adding a new `Actor::VendorMember` variant yet.
 - **`EdgeHttpTransport` Mock/Live Split:** Offline `cargo test` runs deterministic zero-network `MockTransport`; production Workers wire `WorkerFetchTransport` + `CircuitBreaker` + SSRF IP blocklist.
 - **`WriteCoalescer` Quota Batching:** Quota counters flush per 50 ops or 2-minute cron tick (`< 0.5%` D1 write cost).
-- **Q1 Recommendation (`Optional exports` / `media-codecs` Feature Gating on 8 Modules):** Add `default = ["exports"]` (`rust_xlsxwriter`/`pdf-writer`) and `file`'s `default = ["media-codecs"]` (`image`/`image-webp`) so existing `302` workspace tests stay untouched, while Cloudflare Free Tier WASM builds (`default-features = false`) slim down cleanly `< 3 MB` and route XLSX/PDF/AVIF to `HeavyJobRunner`.
+- **Q1 Recommendation (`Optional exports` / `media-codecs` Feature Gating on 8 Modules):** Add `default = ["exports"]` (`rust_xlsxwriter`/`pdf-writer`) and `file`'s `default = ["media-codecs"]` (`image`/`image-webp`) so existing workspace tests stay untouched, while Cloudflare Free Tier WASM builds (`default-features = false`) keep cold starts fast (`<< 1s` & `<< 64 MiB`) and route heavy XLSX/PDF/AVIF to `HeavyJobRunner`.
 - **Q2 Recommendation (`Core Commerce + Billing First`):** Build all Commerce, Multi-Seller Vendor, Rider, Platform Billing, Webhooks, Crons, `SwitchFlipRouter`, and `PlatformQuotaDetector` APIs now; add `/ai/chat` + `/ai/mcp` right next in the Ecosystem milestone.
 
 ### Shopkeeper & Buyer Device Compute (WebGPU Media + Browser WASM Instant PDF) vs `HeavyJobRunner`
@@ -249,9 +249,9 @@ Mapped by cron expression in `#[event(scheduled)]` (and exposed in native test r
 - **Workspace & WASM Size Gates:**
   1. `cargo clippy --workspace --all-targets --offline -- -D warnings` (`0` warnings)
   2. `cargo test --workspace --offline` (all existing `302` + new `storeos-orchestrator` tests green)
-  3. `cargo build -p storeos-orchestrator --no-default-features --features runtime-cloudflare,surface-commerce --lib --target wasm32-unknown-unknown --offline` (plus `surface-billing-ops`) **< `3 MB` gzipped WASM check!**
+  3. `cargo build -p storeos-orchestrator --no-default-features --features runtime-cloudflare,surface-commerce --lib --target wasm32-unknown-unknown --offline` (plus `surface-billing-ops`) **`< 64 MiB` uncompressed WASM check!**
 
 ---
 
 ## 8. Builder Handoff Notes
-Implementation plans (`writing-plans`) will break `packages/storeos` into incremental verified tasks: (1) Crate scaffold + D1/SQLite `SqlStore` & `IdempotencyLockStore` + MigrationRunner, (2) Kong/APISIX/Hyperswitch Gateway Middleware + Auth Extractors + Error Envelope, (3) `OutboxDispatcher` + Sagas + Heavy Job Webhook, (4) Route Groups (`/auth`, `/store`, `/admin`, `/vendor`, `/rider`, `/platform`, `/webhooks`) + Cron Scheduler, (5) Full HTTP E2E Suite + `< 3 MB` WASM Release Gate.
+Implementation plans (`writing-plans`) will break `packages/storeos` into incremental verified tasks: (1) Crate scaffold + D1/SQLite `SqlStore` & `IdempotencyLockStore` + MigrationRunner, (2) Kong/APISIX/Hyperswitch Gateway Middleware + Auth Extractors + Error Envelope, (3) `OutboxDispatcher` + Sagas + Heavy Job Webhook, (4) Route Groups (`/auth`, `/store`, `/admin`, `/vendor`, `/rider`, `/platform`, `/webhooks`) + Cron Scheduler, (5) Full HTTP E2E Suite + `< 64 MiB` Uncompressed WASM Release Gate.

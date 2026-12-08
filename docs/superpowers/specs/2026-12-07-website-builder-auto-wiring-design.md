@@ -1,7 +1,7 @@
 # StoreOS V2 — Dual-Mode Shopify-Style Website Builder, Deterministic Auto-Wiring & `saas_control` Isolated D1 Design Spec (Hinglish)
 
 > **Status:** Draft Design Specification (`2026-12-07` — Brainstorming Complete, Review Pending in ~1 Hour; **Zero Code Written Yet**)
-> **Baseline Already Built & Verified:** `storeos-v2` Core + 29 Modules + `packages/storeos` (`887` `.rs` files, `245,349` LOC, **325/325 tests passing**, `clippy --workspace --all-targets -- -D warnings` 0 warnings; release `.wasm.gz` sizes `< 1.4 MB` under Cloudflare `$0` Free Tier `3 MB` limit).
+> **Baseline Already Built & Verified:** `storeos-v2` Core + 29 Modules + `packages/storeos` (`887` `.rs` files, `245,349` LOC, **325/325 tests passing**, `clippy --workspace --all-targets -- -D warnings` 0 warnings; release `.wasm` binaries Cloudflare ke updated **`64 MiB` uncompressed** limit se kaafi chhote — legacy `3 MB` compressed cap ab removed hai).
 > **Core Principle:** **Zero AI Dependency Today** (`Deterministic Rule-Based Auto-Wiring Engine`), **Plug-and-Play AI Layer Later** (`/ai/chat` + `/ai/mcp` via same `BuilderCommand` JSON patches).
 
 ---
@@ -186,7 +186,7 @@ Dono Website Modes (`Option A React` aur `Option B MiniJinja`) **ek hi canonical
 
 1. **Milestone B1 (`Backend Infra + Builder Engine`):**
    - `saas_control` (`d1_pool_slots` `DB_POOL_001..999` + dynamic D1 binding switcher in [worker_entry.rs](file:///C:/Users/satya/Documents/storeos-v2/packages/storeos/src/worker_entry.rs))
-   - `storeos-builder` crate + REST `/admin/builder/*` & `/store/theme` + `MiniJinja` sandboxed SSR renderer (`Option B`) + optional `/graphql` (`async-graphql`, `< 3 MB` WASM gate checked)
+   - `storeos-builder` crate + REST `/admin/builder/*` & `/store/theme` + `MiniJinja` sandboxed SSR renderer (`Option B`) + optional `/graphql` (`async-graphql`, `< 64 MiB` uncompressed WASM gate checked)
 2. **Milestone B2 (`Frontend Apps + 3D + Shopkeeper Client Compute`):**
    - Next.js / React Headless Storefront + Drag-and-Drop 3-Panel Visual Studio (`@dnd-kit`, `Three.js/R3F`, `Motion`, `Zustand`, `Zod`)
    - Shopkeeper Browser WebGPU image compressor + `storeos-tax` WASM instant A4/80mm PDF generator

@@ -154,8 +154,8 @@ async fn batch_levels_handler(
 ) -> Response {
     exec_json(&state, admin.edge.request_id.clone(), StatusCode::OK, move |env| Box::pin(async move {
         admin.guard_write("inventory_level", "update")?;
-        let out = InventoryService::batch_inventory_levels(env.store(), &env.event_sink, &admin.ctx, input, env.now_ms()).await?;
-        to_filtered_api_value(&admin.ctx, &out, &[])
+        InventoryService::batch_inventory_levels(env.store(), &env.event_sink, &admin.ctx, input, env.now_ms()).await?;
+        to_filtered_api_value(&admin.ctx, &(), &[])
     })).await
 }
 
@@ -177,9 +177,11 @@ async fn list_movements_handler(
 ) -> Response {
     exec_json(&state, admin.edge.request_id.clone(), StatusCode::OK, move |env| Box::pin(async move {
         admin.guard_read("inventory_level", "read")?;
-        let mut filter = StockMovementFilter::default();
-        filter.inventory_item_id = q.inventory_item_id.as_deref().map(InventoryItemId::parse).transpose()?;
-        filter.location_id = q.location_id.as_deref().map(LocationId::parse).transpose()?;
+        let mut filter = StockMovementFilter {
+            inventory_item_id: q.inventory_item_id.as_deref().map(InventoryItemId::parse).transpose()?,
+            location_id: q.location_id.as_deref().map(LocationId::parse).transpose()?,
+            ..Default::default()
+        };
         filter.page.limit = clamp_page_size(q.limit)?;
         filter.page.offset = q.offset.unwrap_or(0);
         let out = InventoryService::list_stock_movements(env.store(), &admin.ctx, &filter).await?;
@@ -195,10 +197,12 @@ async fn list_reservations_handler(
 ) -> Response {
     exec_json(&state, admin.edge.request_id.clone(), StatusCode::OK, move |env| Box::pin(async move {
         admin.guard_read("reservation_item", "read")?;
-        let mut filter = ReservationFilter::default();
-        filter.inventory_item_id = q.inventory_item_id.as_deref().map(InventoryItemId::parse).transpose()?;
-        filter.location_id = q.location_id.as_deref().map(LocationId::parse).transpose()?;
-        filter.include_expired = q.include_expired.unwrap_or(false);
+        let mut filter = ReservationFilter {
+            inventory_item_id: q.inventory_item_id.as_deref().map(InventoryItemId::parse).transpose()?,
+            location_id: q.location_id.as_deref().map(LocationId::parse).transpose()?,
+            include_expired: q.include_expired.unwrap_or(false),
+            ..Default::default()
+        };
         filter.page.limit = clamp_page_size(q.limit)?;
         filter.page.offset = q.offset.unwrap_or(0);
         let pg = InventoryService::list_and_count_reservations(env.store(), &admin.ctx, &filter, env.now_ms()).await?;

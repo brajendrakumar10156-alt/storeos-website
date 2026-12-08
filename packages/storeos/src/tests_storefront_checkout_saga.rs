@@ -278,10 +278,16 @@ fn checkout_saga_releases_locks_before_psp_call_places_order_records_platform_fe
                         .store()
                         .query_one_opt("SELECT COUNT(*) AS c FROM outbox_events WHERE event_name = 'order_group.created'", vec![])
                         .await?.and_then(|r| r.get("c").and_then(Value::as_i64)).unwrap_or(0);
+                    #[cfg(feature = "surface-billing-ops")]
                     let fc = env
                         .billing()
                         .query_one_opt("SELECT COUNT(*) AS c FROM platform_fee_ledger_entries WHERE source_ref_id = ?", vec![first_order_id.into()])
                         .await?.and_then(|r| r.get("c").and_then(Value::as_i64)).unwrap_or(0);
+                    #[cfg(not(feature = "surface-billing-ops"))]
+                    let fc = {
+                        let _ = first_order_id;
+                        0_i64
+                    };
                     Ok::<(i64, i64), EngineError>((ob, fc))
                 })
             })
@@ -289,7 +295,10 @@ fn checkout_saga_releases_locks_before_psp_call_places_order_records_platform_fe
             .expect("exec")
             .expect("counts");
         assert!(outbox_cnt >= 1);
+        #[cfg(feature = "surface-billing-ops")]
         assert_eq!(fee_cnt, 1, "platform GMV fee must be recorded");
+        #[cfg(not(feature = "surface-billing-ops"))]
+        let _ = fee_cnt;
 
         let app = Router::new()
             .merge(public_auth_router())

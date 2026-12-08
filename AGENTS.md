@@ -72,7 +72,7 @@ Whenever adapting concepts from JS/TS (`Medusa`, `Vendure`, `EverShop`), Python/
   - *Already vetted in `Cargo.toml`:* `rust_decimal` (money/FX/tax math), `chrono` (`alloc` scheduling/TZ), `bitflags` (compact flags), `hmac` + `sha2` + `subtle` + `constant_time_eq` (constant-time tokens/webhooks/blind-indexes), `zeroize` (secret erasure), `getrandom` (`js` WASM CSPRNG), `argon2` (`alloc` KDF), `url` (IDNA/host/URL parser), `thiserror`, `strum`, `itertools`, `indexmap`, `minijinja` (HTML/email/Liquid templates), `pdf-writer` (invoices), `rust_xlsxwriter` (exports), `lz4_flex` (fast KV/edge compression), `infer` + `image` + `image-webp` + `ravif` (media magic-bytes + AVIF/WebP), `ulid`, `axum` + `http`.
   - *Candidate crates (when domain needs CIDR, fuzzy matching, HTML cleanup, AEAD, or safe regex):* `ipnet` (IP/CIDR allowlist), `strsim` (fuzzy search), `ammonia` (XSS HTML sanitize), `aes-gcm` + `hkdf`, `regex-lite` (ReDoS-safe linear NFA) — **MUST verify before adding:**
     1. Permissive license (`MIT` / `Apache-2.0` / `BSD`, zero `GPL`/`AGPL`/`LGPL`),
-    2. Zero native C/OpenSSL/ring/mmap/`std::fs` dependencies breaking `wasm32-unknown-unknown` & `< 3 MB` Cloudflare Worker bundles,
+    2. Zero native C/OpenSSL/ring/mmap/`std::fs` dependencies breaking `wasm32-unknown-unknown` or exceeding Cloudflare Workers' `64 MiB` uncompressed upload ceiling (`Free` & `Paid`; legacy `3 MB`/`10 MB` compressed caps removed — compact binaries still protect `1s` startup & `128 MB` RAM),
     3. Offline cache + `--offline` `wasm32-unknown-unknown` build passes cleanly.
 
 ---

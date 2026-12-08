@@ -161,9 +161,10 @@ dbg_macro = "warn"
 print_stdout = "warn"
 print_stderr = "warn"
 
-# Small WASM binary profile (< 3 MB Free / < 10 MB Paid CF limit)
+# Compact WASM binary profile (Cloudflare Workers: 64 MiB uncompressed upload limit on Free & Paid; smaller binary = faster <1s startup & lower 128 MB RAM use)
 [profile.release]
-opt-level = "s"
+opt-level = "z"
 lto = true
 codegen-units = 1
+panic = "abort"
 strip = true

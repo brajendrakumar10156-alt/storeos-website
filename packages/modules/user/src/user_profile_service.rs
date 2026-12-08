@@ -278,7 +278,9 @@ impl UserProfileService {
                 message: "User not soft-deleted or stale version".to_string(),
             });
         }
-        Self::retrieve_user(store, ctx, user_id).await
+        UserRepository::find_user_by_id(store, user_id)
+            .await?
+            .ok_or_else(|| EngineError::NotFound { entity: "user".to_string(), id: user_id.to_string() })
     }
 
     pub async fn update_user(

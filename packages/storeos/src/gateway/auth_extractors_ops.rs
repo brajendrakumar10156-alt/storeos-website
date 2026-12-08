@@ -92,9 +92,16 @@ impl FromRequestParts<AppState> for VendorCtx {
                         permissions: vec![
                             "product:read".into(),
                             "product:write".into(),
+                            "product:create".into(),
+                            "product:update".into(),
                             "order:read".into(),
                             "fulfillment:read".into(),
                             "fulfillment:write".into(),
+                            "fulfillment:update".into(),
+                            "packing_slip:create".into(),
+                            "shipment:create".into(),
+                            "scan_anomaly:create".into(),
+                            "ndr_event:update".into(),
                         ],
                     };
                     let ctx = RequestContext::try_new(shop_id, actor, currency, sub_state)?;

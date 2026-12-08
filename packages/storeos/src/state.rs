@@ -243,6 +243,7 @@ impl AppState {
                 Box::pin(async move {
                     UnifiedMigrationRunner::ensure_store_migrated(env.store(), now_ms).await?;
                     UnifiedMigrationRunner::ensure_billing_migrated(env.billing(), now_ms).await?;
+                    #[cfg(feature = "surface-billing-ops")]
                     UnifiedMigrationRunner::ensure_mail_migrated(env.mail(), now_ms).await?;
                     let _ = env
                         .switch_router

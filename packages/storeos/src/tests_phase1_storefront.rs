@@ -1,4 +1,4 @@
-#![allow(clippy::expect_used)]
+#![allow(clippy::expect_used, clippy::indexing_slicing)]
 
 use crate::build_router;
 use crate::gateway::GatewayConfig;
@@ -6,7 +6,7 @@ use crate::state::AppState;
 use crate::tests_fixtures::{call_json, json_str, seed_store_and_keys, setup_cart_and_stock};
 use crate::tests_phase1_helpers::{owner_ctx, seed_test_customer};
 use axum::http::{Method, StatusCode};
-use serde_json::{json, Map, Value};
+use serde_json::{json, Map};
 use storeos_cart::models::CartLineKind;
 use storeos_kernel::types::{CurrencyCode, EngineError};
 use storeos_order::inputs::{CreateDraftOrderInput, DraftOrderLineInput};
@@ -368,19 +368,5 @@ fn storefront_customer_profile_address_wishlist_and_order_idor_404() {
 
         let (st_idor, idor_val) = call_json(&mut router, Method::GET, &format!("/store/orders/{order_id}"), &h_b, None).await;
         assert_eq!(st_idor, StatusCode::NOT_FOUND, "IDOR across customers MUST mask as 404: {idor_val}");
-
-        let (st_plans, _) = call_json(
-            &mut router,
-            Method::GET,
-            "/store/subscriptions/plans",
-            &[
-                ("x-publishable-key", pk.as_str()),
-                ("origin", "https://demo-merchant.example.com"),
-            ],
-            None,
-        )
-        .await;
-        assert_eq!(st_plans, StatusCode::OK);
-        let _ = Value::Null;
     });
 }

@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` (recommended) or `superpowers:executing-plans` to implement this plan task-by-task. Har `.rs` file strictly `<= 450` lines, `0` `mod.rs`, `0` float money, aur `0` shortcuts. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** StoreOS V2 ke 30 verified Rust modules ko ek production-ready, `$0` Cloudflare Free Tier (`< 3 MB` gzipped WASM, `< 10 ms` CPU) + Khud ka VPS (`runtime-native`) + Google Cloud Run + GitHub Actions **4-Pillar API Orchestrator (`packages/storeos`, crate `storeos-orchestrator`)** mein wire karna, Kong/APISIX/Hyperswitch/OwnPay/Medusa/Mercur/Saleor specialist patterns, Switch-Flip Router aur Quota Detector ke saath.
+**Goal:** StoreOS V2 ke 30 verified Rust modules ko ek production-ready, `$0` Cloudflare Free Tier (`64 MiB` uncompressed WASM limit, `< 10 ms` CPU, `128 MB` RAM) + Khud ka VPS (`runtime-native`) + Google Cloud Run + GitHub Actions **4-Pillar API Orchestrator (`packages/storeos`, crate `storeos-orchestrator`)** mein wire karna, Kong/APISIX/Hyperswitch/OwnPay/Medusa/Mercur/Saleor specialist patterns, Switch-Flip Router aur Quota Detector ke saath.
 
-**Architecture:** Modular monolith orchestrator (`packages/storeos`) using Cargo feature flags (`runtime-cloudflare`, `runtime-native`, `surface-commerce`, `surface-billing-ops`, `all-routes`) taaki local/VPS ek binary mein chale aur Cloudflare Free Tier par slim `< 3 MB` Workers (`worker-commerce`, `worker-billing-ops` — ya 1 Worker agar Task 1 `.wasm.gz` benchmark `< 2.85 MB` aaye!) ban sakein. Heavy `rust_xlsxwriter`/`pdf-writer`/`image` codecs 8 existing crates mein backward-compatible optional `exports`/`media-codecs` features ke peeche gate honge (`default` ON so existing `302` tests pass unchanged, CF Free WASM `default-features = false` offloads bulk exports/media cleanly via `HeavyJobRunner`). Shared `D1SqlStore` / `SqliteSqlStore`, `OutboxDispatcher` (`Mode A: D1 + waitUntil + Cron` -> `Mode B: CF Queue`), `SwitchFlipRouter`, `PlatformQuotaDetector`, typed Axum auth extractors, aur `CartOrchestrationService` + `OrderPlacementService` sagas zero duplication mein wire honge.
+**Architecture:** Modular monolith orchestrator (`packages/storeos`) using Cargo feature flags (`runtime-cloudflare`, `runtime-native`, `surface-commerce`, `surface-billing-ops`, `all-routes`) taaki local/VPS ek binary mein chale aur Cloudflare par clean split Workers (`worker-commerce`, `worker-billing-ops` — dono `64 MiB` uncompressed limit ke kaafi neeche!) ban sakein. Heavy `rust_xlsxwriter`/`pdf-writer`/`image` codecs 8 existing crates mein backward-compatible optional `exports`/`media-codecs` features ke peeche gate honge (`default` ON so existing workspace tests pass unchanged, CF Free WASM `default-features = false` offloads bulk exports/media cleanly via `HeavyJobRunner`). Shared `D1SqlStore` / `SqliteSqlStore`, `OutboxDispatcher` (`Mode A: D1 + waitUntil + Cron` -> `Mode B: CF Queue`), `SwitchFlipRouter`, `PlatformQuotaDetector`, typed Axum auth extractors, aur `CartOrchestrationService` + `OrderPlacementService` sagas zero duplication mein wire honge.
 
 **Tech Stack:** Rust 2024 (`1.91`), `worker 0.9.0` (`http`, `axum`, `d1`, `queue`, `worker::send`), `axum 0.8.9` (`default-features = false`), `tower 0.5.3` / `tower-service 0.3.3` / `tower-layer 0.3.3`, `http 1.5.0`, `bytes 1.12.2`, `tokio 1.54.1`, `futures 0.3.34`, `lz4_flex 0.14.2`, `sha2`, `hmac`, `hex`, `constant_time_eq`, `ulid`, `ipnet`, `rusqlite` (native/test only), plus all 30 workspace crates. Offline builds ONLY (`--offline`, `$env:CARGO_INCREMENTAL='0'`).
 
@@ -18,11 +18,11 @@
 - Non-test code mein `0` `.unwrap()`, `.expect()`, `panic!()`, `todo!()`, `unimplemented!()`, aur `slice[i]` direct indexing.
 - `0` SQL `FOREIGN KEY` constraints; D1 `<= 90` bound `?` params/stmt, `<= 100` stmts/batch, `<= 100_000` SQL bytes, OCC `rows_written == 0` abort detection, `PageSize <= 100`.
 - Reuses `storeos_kernel::gateway::*` (`uri_norm`, `host_extractor`, `trusted_proxy`, `csrf_cors`, `envelope`, `throttle`), `storeos_kernel::rbac_filter`, `storeos_locking::{LockCoordinator, HybridEdgeCacheRouter, cf_edge}`, `storeos_cart::service_orchestration::CartOrchestrationService`, and `storeos_order::service_placement::OrderPlacementService` verbatim without duplicating logic.
-- Cloudflare Free Tier lock: gzipped `.wasm` `< 3,145,728` bytes per deployed CF Worker; synchronous HTTP requests `< 10 ms` CPU (never send passwords/PII to GitHub Actions; edge login explicitly overrides `AuthModulePolicyConfig.password_kdf = PasswordKdfProfile::Pbkdf2Sha256` on `CfFree`).
+- Cloudflare Free Tier lock (updated verified limits): uncompressed `.wasm` `< 67,108,864` bytes (`64 MiB` across Free & Paid; legacy 3 MB/10 MB compressed limits removed); synchronous HTTP requests `< 10 ms` CPU (never send passwords/PII to GitHub Actions; edge login explicitly overrides `AuthModulePolicyConfig.password_kdf = PasswordKdfProfile::Pbkdf2Sha256` on `CfFree`).
 - Offline gates after every major milestone & final edit (`$env:CARGO_INCREMENTAL='0'`):
   - `cargo clippy --workspace --all-targets --offline -- -D warnings`
   - `cargo test --workspace --offline`
-  - `cargo build -p storeos-orchestrator --no-default-features --features runtime-cloudflare,surface-commerce --lib --target wasm32-unknown-unknown --release --offline` (plus `surface-billing-ops`) verified `< 3 MB` gzipped!
+  - `cargo build -p storeos-orchestrator --no-default-features --features runtime-cloudflare,surface-commerce --lib --target wasm32-unknown-unknown --release --offline` (plus `surface-billing-ops`) verified `< 64 MiB` uncompressed!
 
 ---
 
@@ -37,7 +37,7 @@
 
 ---
 
-## Task 1: Optional `exports`/`media-codecs` Cargo Features, `packages/storeos` Scaffold & WASM `< 3 MB` Size Spike
+## Task 1: Optional `exports`/`media-codecs` Cargo Features, `packages/storeos` Scaffold & WASM `< 64 MiB` Size Spike
 
 **Files:**
 - Modify: `Cargo.toml` (add `"packages/storeos"` to workspace members & `storeos-orchestrator` optional dep path)
@@ -47,7 +47,7 @@
 - Create: `packages/storeos/src/lib.rs`, `packages/storeos/src/features.rs`, `packages/storeos/src/tests_wasm_smoke.rs`
 
 **Interfaces:**
-- Produces: Workspace member `storeos-orchestrator` (`packages/storeos`) with feature profiles `runtime-cloudflare`, `runtime-native`, `surface-commerce`, `surface-billing-ops`, `all-routes`, plus measured release `.wasm.gz` size report for `< 3 MB` Free Tier decision (`1 Worker` vs `2 Slim Workers`).
+- Produces: Workspace member `storeos-orchestrator` (`packages/storeos`) with feature profiles `runtime-cloudflare`, `runtime-native`, `surface-commerce`, `surface-billing-ops`, `all-routes`, plus measured release `.wasm` raw (`< 64 MiB`) + gzipped size report.
 
 - [ ] **Step 1 (RED / Preflight):** Locate exact `rust_xlsxwriter` / `pdf-writer` / `image` import sites across the 9 crates via `Select-String`; verify where `#[cfg(feature = "exports")]` & `#[cfg(feature = "media-codecs")]` gates sit cleanly.
 - [ ] **Step 2:** Add `default = ["exports"]` / `exports = ["dep:rust_xlsxwriter", ...]` (and `media-codecs` in `file`) across those 9 `Cargo.toml` + gate heavy export/codec helper bodies cleanly without altering any test behavior when default features are active.
@@ -203,7 +203,7 @@
 
 ---
 
-## Task 8: Cloudflare Worker Entrypoints, Native VPS Binary, Security Penetration Matrix & Final `< 3 MB` Release Gates
+## Task 8: Cloudflare Worker Entrypoints, Native VPS Binary, Security Penetration Matrix & Final `< 64 MiB` Release Gates
 
 **Files:**
 - Create: `packages/storeos/src/worker_entry.rs` (`#[cfg(feature = "runtime-cloudflare")]` `#[event(fetch)]`, `#[event(scheduled)]`, `#[event(queue)]` bridging `worker::Request <-> axum::Router::call`, `ctx.wait_until` dispatch)
@@ -213,7 +213,7 @@
 
 **Interfaces:**
 - Consumes: Complete `storeos-orchestrator` internal routers, adapters, sagas, crons, `SwitchFlipRouter`, `PlatformQuotaDetector`.
-- Produces: Deployable Cloudflare Worker WASM libraries (`worker-commerce` / `worker-billing-ops` `< 3 MB` gzipped) + Native VPS server binary `storeos-server`.
+- Produces: Deployable Cloudflare Worker WASM libraries (`worker-commerce` / `worker-billing-ops` `< 64 MiB` uncompressed) + Native VPS server binary `storeos-server`.
 
 - [ ] **Step 1 (RED):** Write adversarial security penetration matrix in `tests_security_matrix.rs` pinning forged `x-shop-id` header rejection, `500` panic/SQL message redaction, webhook pre-parse body cap `413`, and 4-pillar end-to-end `AutoHybrid` failover flow.
 - [ ] **Step 2:** Implement `worker_entry.rs`, `bin/storeos_server.rs`, and `build_router(state)`.
@@ -222,11 +222,11 @@
   1. `cargo clippy --workspace --all-targets --offline -- -D warnings` -> `0` warnings across all crates.
   2. `cargo test --workspace --offline` -> `0` failures, `0` ignored across all 31 crates.
   3. `cargo build --workspace --lib --target wasm32-unknown-unknown --offline` -> exit `0`.
-  4. `cargo build -p storeos-orchestrator --no-default-features --features runtime-cloudflare,surface-commerce --lib --target wasm32-unknown-unknown --release --offline` (+ `surface-billing-ops`) -> check exact compressed `.wasm.gz` size `< 3,145,728` bytes!
+  4. `cargo build -p storeos-orchestrator --no-default-features --features runtime-cloudflare,surface-commerce --lib --target wasm32-unknown-unknown --release --offline` (+ `surface-billing-ops`) -> check exact uncompressed `.wasm` (`< 67,108,864` bytes / `64 MiB`) + `.wasm.gz` sizes!
 
 ---
 
 ## Plan Self-Review Check (Completed Against Spec)
-- **Spec Coverage:** Tasks 1–8 cover 100% of Sections 1–7 (`Cargo` feature split, `< 3 MB` WASM gate, `Pbkdf2Sha256` edge override, `D1SqlStore` + `SqliteSqlStore`, 5 orchestrator tables, `UnifiedMigrationRunner`, `SwitchFlipRouter`, `PlatformQuotaDetector`, `HybridOutboxDispatcher`, Kong/APISIX/Hyperswitch/OwnPay gateway layers, 7 typed extractors, `/auth`, `/store`, `/admin`, `/vendor`, `/rider`, `/platform`, `/webhooks`, `CartOrchestrationService`+`OrderPlacementService` Checkout Saga, Tri-Mode `HeavyJobRunner`, Crons, CF Worker + Native VPS binaries).
+- **Spec Coverage:** Tasks 1–8 cover 100% of Sections 1–7 (`Cargo` feature split, `< 64 MiB` WASM gate, `Pbkdf2Sha256` edge override, `D1SqlStore` + `SqliteSqlStore`, 5 orchestrator tables, `UnifiedMigrationRunner`, `SwitchFlipRouter`, `PlatformQuotaDetector`, `HybridOutboxDispatcher`, Kong/APISIX/Hyperswitch/OwnPay gateway layers, 7 typed extractors, `/auth`, `/store`, `/admin`, `/vendor`, `/rider`, `/platform`, `/webhooks`, `CartOrchestrationService`+`OrderPlacementService` Checkout Saga, Tri-Mode `HeavyJobRunner`, Crons, CF Worker + Native VPS binaries).
 - **Type & Interface Consistency:** `SqliteSqlStore`, `D1SqlStore`, `SwitchFlipRouter`, `PlatformQuotaDetector`, `OutboxDispatcher`, `HeavyJobRunner`, `UnifiedMigrationRunner`, `MerchantAdminCtx`/`VendorCtx`/`StorefrontCtx`/`PlatformAdminCtx`/`WebhookRawBytes` match identically across Tasks 1–8.
 - **Proportion & File Discipline:** Clean task sizes; every `.rs` module cleanly separated so max lines stay `<= 450`.

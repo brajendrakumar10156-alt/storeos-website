@@ -36,7 +36,6 @@ surface-commerce = [
     "dep:storeos-order",
     "dep:storeos-gift-card",
     "dep:storeos-loyalty",
-    "dep:storeos-subscription",
 ]
 surface-billing-ops = [
     "dep:storeos-mailbox",

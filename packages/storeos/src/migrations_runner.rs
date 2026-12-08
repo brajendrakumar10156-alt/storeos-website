@@ -115,11 +115,11 @@ impl UnifiedMigrationRunner {
             migrate_if_needed!(store_db, applied, summary, now_ms, storeos_order::migrations);
             migrate_if_needed!(store_db, applied, summary, now_ms, storeos_gift_card::migrations);
             migrate_if_needed!(store_db, applied, summary, now_ms, storeos_loyalty::migrations);
-            migrate_if_needed!(store_db, applied, summary, now_ms, storeos_subscription::migrations);
         }
 
         #[cfg(feature = "surface-billing-ops")]
         {
+            migrate_if_needed!(store_db, applied, summary, now_ms, storeos_subscription::migrations);
             migrate_if_needed!(store_db, applied, summary, now_ms, storeos_notification::migrations);
         }
 

@@ -79,8 +79,7 @@ async fn list_variants_handler(
 ) -> Response {
     exec_json(&state, admin.edge.request_id.clone(), StatusCode::OK, move |env| Box::pin(async move {
         admin.guard_read("product_variant", "read")?;
-        let mut filter = VariantFilter::default();
-        filter.product_id = Some(ProductId::parse(&id)?);
+        let mut filter = VariantFilter { product_id: Some(ProductId::parse(&id)?), ..Default::default() };
         filter.page.limit = clamp_cursor_limit(&page)?;
         let pg = ProductService::list_and_count_variants(env.store(), &admin.ctx, &filter).await?;
         filtered_page_json(&admin.ctx, &pg, &[])

@@ -18,7 +18,6 @@ storeos-currency.workspace = true
 storeos-customer = { path = "../customer", default-features = false }
 storeos-payment.workspace = true
 storeos-tax = { path = "../tax", default-features = false }
-storeos-notification.workspace = true
 storeos-locking.workspace = true
 
 chrono.workspace = true
@@ -38,6 +37,7 @@ zeroize.workspace = true
 
 [dev-dependencies]
 futures.workspace = true
+storeos-notification.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 rusqlite.workspace = true

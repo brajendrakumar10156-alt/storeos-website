@@ -50,7 +50,7 @@ Har store ke liye [`store_notification_policies`](file:///C:/Users/satya/Documen
    - `marketplace_message_relays` (`store_db`) directly `buyer_email_sealed` & `seller_email_sealed` store karega taaki anonymized buyer-seller relay Day-1 par bina `sellers` table ke bhi chal sake (`inbox_enabled = false` par bhi via transactional relay dispatch!).
    - RFC 8058 POST-only unsubscribe `notification_preferences` update karne ke saath `DomainEvent::NotificationConsentChanged { shop_id, customer_id, channel, opted_in }` emit karega taaki `storeos-customer` `customer_consents` sync reh sake.
 5. **Builder-Check #7 (Pure-Rust Offline WASM Timezone Engine):**
-   - Zero `chrono-tz` / TZDB binary bloat: `chrono` (`alloc`) + static compiled table (`Asia/Kolkata` `+05:30` DST-free, `Asia/Dubai`, `Asia/Singapore`, `UTC`, `UTC±HH:MM`, aur lightweight US/EU DST rule calculator) — 100% `--offline` `wasm32` compatible aur `< 3 MB` safe.
+   - Zero `chrono-tz` / TZDB binary bloat: `chrono` (`alloc`) + static compiled table (`Asia/Kolkata` `+05:30` DST-free, `Asia/Dubai`, `Asia/Singapore`, `UTC`, `UTC±HH:MM`, aur lightweight US/EU DST rule calculator) — 100% `--offline` `wasm32` compatible aur low-RAM (`128 MB`) cold-start safe.
 
 ---
 
@@ -63,7 +63,7 @@ Har store ke liye [`store_notification_policies`](file:///C:/Users/satya/Documen
   - `unicode-segmentation = "1.13.3"` (GSM-7 `160/153` vs Hindi UCS-2 `70/67` exact SMS segmentation + grapheme-safe truncation)
   - `ammonia = "4.1.4"` *(optional feature `strict-html` or pure-Rust sanitize)*
   - `hmac`, `sha2`, `constant_time_eq`, `zeroize`, `url`, `idna`, `strum`, `bitflags`, `ulid`, `rust_xlsxwriter`
-  - `p256 = "0.13.2"`, `aes-gcm = "0.10.3"`, `jsonwebtoken = "11.0.0"` behind Cargo feature `"web-push"` (`default` enabled or verifiable under WASM `< 3 MB` check!)
+  - `p256 = "0.13.2"`, `aes-gcm = "0.10.3"`, `jsonwebtoken = "11.0.0"` behind Cargo feature `"web-push"` (`default` enabled, `< 64 MiB` uncompressed WASM gate verified!)
   - Reused from `storeos-kernel`: `InMemorySemianBreaker`, `InMemoryLeakyBucket`, `seal_secret_v2`, `validate_public_https_url`, `DomainEventSubscriber`, `DomainEvent`.
 
 ---

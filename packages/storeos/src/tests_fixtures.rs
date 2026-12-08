@@ -6,7 +6,9 @@ use axum::body::{to_bytes, Body};
 use axum::http::{Method, Request, StatusCode};
 use axum::Router;
 use serde_json::{Map, Value};
-use std::collections::{BTreeMap, HashSet};
+use std::collections::HashSet;
+#[cfg(feature = "surface-billing-ops")]
+use std::collections::BTreeMap;
 use storeos_api_key::{ApiKeyService, ApiKeyType, CreateApiKeyInput};
 use storeos_auth::{sign_hs256_jwt, AuthJwtClaims};
 use storeos_cart::inputs::{
@@ -16,11 +18,15 @@ use storeos_cart::models::CartLineKind;
 use storeos_cart::CartModuleService;
 use storeos_inventory::{CreateInventoryItemInput, CreateInventoryLevelInput, InventoryService};
 use storeos_kernel::types::{
-    Actor, CartId, CurrencyCode, EngineError, InventoryItemId, LocationId, Paise, RegionId,
-    RequestContext, RoleId, SecretString, ShopId, SubscriptionState, UserId,
+    Actor, CartId, CurrencyCode, EngineError, InventoryItemId, LocationId, RegionId,
+    RequestContext, RoleId, ShopId, SubscriptionState, UserId,
 };
+#[cfg(feature = "surface-billing-ops")]
+use storeos_kernel::types::{Paise, SecretString};
+#[cfg(feature = "surface-billing-ops")]
 use storeos_mod_common::BillingInterval;
 use storeos_order::{inputs::UpdateStoreOrderPolicyInput, OrderModuleService};
+#[cfg(feature = "surface-billing-ops")]
 use storeos_platform_billing::{
     CreatePlatformPlanInput, PlatformBillingService, PlatformCryptoKeys, PlatformFeeMode,
     StartTenantSubscriptionInput,
@@ -87,6 +93,7 @@ pub fn mint_test_jwt(
     sign_hs256_jwt(&claims, state.jwt_secret()).expect("jwt").expose_secret().to_string()
 }
 
+#[cfg(feature = "surface-billing-ops")]
 pub fn test_platform_keys() -> PlatformCryptoKeys {
     PlatformCryptoKeys {
         master_seal_key: SecretString::new("platform_master_seal_key_32bytes!"),
@@ -349,6 +356,7 @@ pub async fn setup_cart_and_stock(
                 )
                 .await?;
 
+                #[cfg(feature = "surface-billing-ops")]
                 if with_billing_plan {
                     let plat_ctx = RequestContext::try_new(
                         shop_c.clone(),
@@ -431,6 +439,8 @@ pub async fn setup_cart_and_stock(
                     )
                     .await?;
                 }
+                #[cfg(not(feature = "surface-billing-ops"))]
+                let _ = with_billing_plan;
                 Ok::<_, EngineError>((cart.cart.id, inv_item, loc.id))
             })
         })

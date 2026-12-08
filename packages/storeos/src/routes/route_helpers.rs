@@ -42,6 +42,7 @@ pub(crate) fn clamp_page_size(raw: Option<u32>) -> Result<PageSize, EngineError>
     PageSize::try_new(n)
 }
 
+#[allow(dead_code)]
 pub(crate) fn clamp_cursor_limit(q: &CursorPageParams) -> Result<PageSize, EngineError> {
     PageSize::try_new(q.clamped_limit())
 }
